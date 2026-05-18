@@ -5,6 +5,8 @@ import com.speedtest.core.network.UdpPacket;
 import com.speedtest.core.network.UdpPacketCodec;
 import java.io.IOException;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PingProbe {
   private int sequenceId;
@@ -71,5 +73,55 @@ public class PingProbe {
     }
 
     return (double)sum / this.jitterWindow.size();
+  }
+
+  public PingStats run(int count) {
+    List<Long> rttHistory = new ArrayList<>();
+    List<Double> jitterHistory = new ArrayList<>();
+
+    int totalSent = 0;
+    int totalReceived = 0;
+
+    long minRtt = Long.MAX_VALUE;
+    long maxRtt = Long.MIN_VALUE;
+    long sumRtt = 0;
+
+    for (int i = 1; i <= count; i++) {
+      PingResult result = pingOnce();
+
+      totalSent++;
+
+      if (result.getSuccess()) {
+        totalReceived++;
+        long rtt = result.getRtt();
+        if (rtt < minRtt) {
+          minRtt = rtt;
+        }
+        if (rtt > maxRtt) {
+          maxRtt = rtt;
+        }
+
+        rttHistory.add(rtt);
+        sumRtt += rtt;
+
+        jitterHistory.add(getJitter());
+      }
+    }
+
+    if (totalReceived == 0) {
+      minRtt = 0;
+      maxRtt = 0;
+    }
+
+    double avgRtt = totalReceived == 0 ? 0 : (double)sumRtt / totalReceived;
+
+    double finalJitter = getJitter();
+
+    long timestamp = System.currentTimeMillis();
+    String serverHost = client.getHost();
+
+    return new PingStats(timestamp, serverHost, totalSent, totalReceived,
+                         minRtt, maxRtt, avgRtt, finalJitter, rttHistory,
+                         jitterHistory);
   }
 }

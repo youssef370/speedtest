@@ -7,11 +7,12 @@ public class UdpClient {
   private final DatagramSocket socket;
   private final InetAddress address;
   private final int port;
+  private final String host;
 
   public UdpClient(String host, int port) throws IOException {
     this.socket = new DatagramSocket();
     this.socket.setSoTimeout(1000);
-
+    this.host = host;
     this.address = InetAddress.getByName(host);
     this.port = port;
   }
@@ -42,4 +43,6 @@ public class UdpClient {
   }
 
   public void close() { socket.close(); }
+
+  public String getHost() { return this.host; }
 }

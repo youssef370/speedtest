@@ -10,4 +10,10 @@ public class PingResult {
     this.rtt = rtt;
     this.success = success;
   }
+
+  public long getRtt() { return this.rtt; }
+
+  public boolean getSuccess() { return this.success; }
+
+  public int getSequenceId() { return this.sequenceId; }
 }
